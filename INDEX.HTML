@@ -1,0 +1,953 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POKÉ MBTI - 포켓몬 성격 궁합</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+:root {
+    --bg: #f4f5fb;
+    --card: #ffffff;
+    --primary: #6558d3;
+    --text: #25243a;
+    --muted: #88889b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.container {
+    width: min(920px, 92%);
+    margin: auto;
+    padding: 45px 0 70px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.logo {
+    font-family: 'Jua', sans-serif;
+    font-size: 17px;
+    letter-spacing: 4px;
+    color: var(--primary);
+}
+
+h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: clamp(35px, 7vw, 54px);
+    margin: 15px 0 10px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.section-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 22px;
+}
+
+.mbti-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.mbti-btn {
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: white;
+    padding: 20px 8px;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--text);
+    transition: .2s;
+    box-shadow: 0 3px 12px #29244d08;
+}
+
+.mbti-btn:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+    color: var(--primary);
+}
+
+#result {
+    display: none;
+    margin-top: 35px;
+    animation: appear .5s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.main-card {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 8px 35px #29244d0c;
+}
+
+.result-label {
+    display: inline-block;
+    background: #eeeaff;
+    color: var(--primary);
+    padding: 7px 17px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.pokemon-number {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 22px;
+}
+
+.pokemon-image {
+    width: 190px;
+    height: 190px;
+    object-fit: contain;
+    margin: 10px auto;
+    display: block;
+    filter: drop-shadow(0 12px 10px #33333315);
+}
+
+.pokemon-name {
+    font-family: 'Jua', sans-serif;
+    font-size: 34px;
+    margin: 5px 0;
+}
+
+.pokemon-en {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.types {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin: 17px 0;
+}
+
+.type {
+    padding: 6px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 900;
+    color: white;
+}
+
+.description {
+    max-width: 520px;
+    margin: 20px auto 0;
+    line-height: 1.9;
+    font-size: 14px;
+    color: #666579;
+}
+
+.reason {
+    margin-top: 22px;
+    padding: 17px;
+    background: #f7f6ff;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: left;
+}
+
+.compatibility {
+    margin-top: 35px;
+}
+
+.compat-title {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.compat-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 17px;
+}
+
+.pokemon-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+}
+
+.mini-card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px 10px;
+    text-align: center;
+    box-shadow: 0 4px 15px #29244d08;
+}
+
+.mini-card img {
+    width: 105px;
+    height: 105px;
+    object-fit: contain;
+}
+
+.mini-name {
+    font-weight: 900;
+    font-size: 15px;
+    margin-top: 5px;
+}
+
+.mini-type {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.mini-reason {
+    font-size: 11px;
+    color: #77768b;
+    line-height: 1.6;
+    margin-top: 9px;
+}
+
+.good-title {
+    color: #269c76;
+}
+
+.bad-title {
+    color: #e26b75;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 14px 25px;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.action-btn.secondary {
+    background: #e9e7f7;
+    color: var(--primary);
+}
+
+footer {
+    text-align: center;
+    font-size: 11px;
+    color: #aaa9b7;
+    margin-top: 45px;
+}
+
+@media(max-width: 600px) {
+    .mbti-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+    }
+
+    .mbti-btn {
+        font-size: 15px;
+        padding: 16px 3px;
+    }
+
+    .main-card {
+        padding: 22px 15px;
+    }
+
+    .pokemon-image {
+        width: 160px;
+        height: 160px;
+    }
+
+    .pokemon-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mini-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">POKÉ MONSTER PERSONALITY</div>
+    <h1>POKÉ MBTI</h1>
+    <div class="subtitle">
+        당신의 성격과 가장 잘 어울리는 포켓몬은?
+    </div>
+</header>
+
+<section>
+    <div class="section-title">01. 나의 MBTI 선택하기</div>
+    <div class="section-desc">
+        16가지 성격 유형 중 자신의 MBTI를 선택하세요.
+    </div>
+
+    <div class="mbti-grid" id="mbtiGrid"></div>
+</section>
+
+<section id="result">
+
+    <div class="main-card">
+        <div class="result-label" id="resultMbti"></div>
+
+        <div class="pokemon-number" id="pokemonNumber"></div>
+
+        <img id="pokemonImage" class="pokemon-image" alt="포켓몬">
+
+        <div class="pokemon-name" id="pokemonName"></div>
+        <div class="pokemon-en" id="pokemonEnglish"></div>
+
+        <div class="types" id="pokemonTypes"></div>
+
+        <div class="description" id="pokemonDescription"></div>
+
+        <div class="reason" id="pokemonReason"></div>
+    </div>
+
+    <div class="compatibility">
+        <div class="compat-title good-title">
+            ♥ 궁합이 좋은 포켓몬
+        </div>
+        <div class="compat-desc">
+            서로의 성향을 보완하고 좋은 시너지를 낼 수 있는 포켓몬
+        </div>
+        <div class="pokemon-list" id="goodList"></div>
+    </div>
+
+    <div class="compatibility">
+        <div class="compat-title bad-title">
+            ✕ 궁합이 맞지 않는 포켓몬
+        </div>
+        <div class="compat-desc">
+            성향의 차이로 갈등이 생길 수 있는 포켓몬
+        </div>
+        <div class="pokemon-list" id="badList"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="action-btn" onclick="reroll()">
+            ↻ 다른 포켓몬 뽑기
+        </button>
+        <button class="action-btn secondary" onclick="resetPage()">
+            다른 MBTI 선택
+        </button>
+    </div>
+
+</section>
+
+<footer>
+    POKÉ MBTI · 재미로 즐기는 성격 궁합 테스트
+    <br>
+    Pokémon is a trademark of Nintendo, Creatures Inc. and GAME FREAK inc.
+</footer>
+
+</div>
+
+<script>
+
+// 포켓몬 데이터베이스
+// 도감 번호를 기준으로 공식 포켓몬 이미지를 불러옵니다.
+
+const pokemon = {
+
+1: {
+    name: "이상해씨",
+    en: "BULBASAUR",
+    type: ["풀", "독"],
+    desc: "차분하고 인내심이 강하며 주변과 조화롭게 살아가는 포켓몬.",
+    reason: "신중하고 배려심이 깊은 성향이 주변 사람들에게 안정감을 줍니다."
+},
+3: {
+    name: "이상해꽃",
+    en: "VENUSAUR",
+    type: ["풀", "독"],
+    desc: "묵직한 존재감과 안정적인 에너지를 가진 포켓몬.",
+    reason: "꾸준하고 책임감 있는 태도로 자신만의 영역을 지켜냅니다."
+},
+4: {
+    name: "파이리",
+    en: "CHARMANDER",
+    type: ["불꽃"],
+    desc: "열정적이고 솔직하며 성장하려는 의지가 강한 포켓몬.",
+    reason: "자신의 목표를 향해 적극적으로 나아가는 모습이 인상적입니다."
+},
+6: {
+    name: "리자몽",
+    en: "CHARIZARD",
+    type: ["불꽃", "비행"],
+    desc: "독립적이고 자신감 넘치며 강한 추진력을 가진 포켓몬.",
+    reason: "자신의 능력을 믿고 도전을 두려워하지 않는 모습이 특징입니다."
+},
+7: {
+    name: "꼬부기",
+    en: "SQUIRTLE",
+    type: ["물"],
+    desc: "유쾌하고 여유로우며 적응력이 좋은 포켓몬.",
+    reason: "상황에 맞게 유연하게 대처하는 능력이 뛰어납니다."
+},
+9: {
+    name: "거북왕",
+    en: "BLASTOISE",
+    type: ["물"],
+    desc: "신뢰감 있고 침착하며 든든한 포켓몬.",
+    reason: "어떤 상황에서도 중심을 잃지 않는 안정감이 있습니다."
+},
+25: {
+    name: "피카츄",
+    en: "PIKACHU",
+    type: ["전기"],
+    desc: "활발하고 호기심이 많으며 친화력이 뛰어난 포켓몬.",
+    reason: "새로운 사람과 환경을 즐기고 적극적으로 관계를 만들어 갑니다."
+},
+26: {
+    name: "라이츄",
+    en: "RAICHU",
+    type: ["전기"],
+    desc: "빠르고 영리하며 행동력이 뛰어난 포켓몬.",
+    reason: "생각을 행동으로 옮기는 능력이 뛰어나고 변화에도 적극적입니다."
+},
+39: {
+    name: "푸린",
+    en: "JIGGLYPUFF",
+    type: ["노말", "페어리"],
+    desc: "감수성이 풍부하고 따뜻하며 사람들과 어울리기를 좋아합니다.",
+    reason: "감정을 표현하고 주변의 분위기를 부드럽게 만드는 능력이 있습니다."
+},
+52: {
+    name: "나옹",
+    en: "MEOWTH",
+    type: ["노말"],
+    desc: "영리하고 현실적이며 자신만의 방식이 확실한 포켓몬.",
+    reason: "상황을 빠르게 파악하고 실용적인 선택을 하는 편입니다."
+},
+54: {
+    name: "고라파덕",
+    en: "PSYDUCK",
+    type: ["물"],
+    desc: "엉뚱하면서도 생각이 많고 독특한 감각을 가진 포켓몬.",
+    reason: "예상하지 못한 방식으로 문제를 바라보는 특징이 있습니다."
+},
+63: {
+    name: "캐이시",
+    en: "ABRA",
+    type: ["에스퍼"],
+    desc: "혼자 생각하는 것을 좋아하고 지적인 호기심이 강합니다.",
+    reason: "복잡한 문제를 분석하고 자신만의 생각에 깊이 빠져듭니다."
+},
+65: {
+    name: "후딘",
+    en: "ALAKAZAM",
+    type: ["에스퍼"],
+    desc: "논리적이고 분석적이며 지적 능력이 뛰어난 포켓몬.",
+    reason: "감정보다 논리와 효율을 중시하는 성향을 상징합니다."
+},
+94: {
+    name: "팬텀",
+    en: "GENGAR",
+    type: ["고스트", "독"],
+    desc: "장난기가 많고 독특하며 예측하기 어려운 포켓몬.",
+    reason: "틀에 얽매이지 않고 자신만의 개성을 자유롭게 표현합니다."
+},
+133: {
+    name: "이브이",
+    en: "EEVEE",
+    type: ["노말"],
+    desc: "다양한 가능성을 가지고 있으며 환경에 적응하는 포켓몬.",
+    reason: "미래의 가능성을 열어 두고 새로운 경험을 받아들입니다."
+},
+134: {
+    name: "샤미드",
+    en: "VAPOREON",
+    type: ["물"],
+    desc: "부드럽고 섬세하며 유연한 사고방식을 가진 포켓몬.",
+    reason: "상황을 부드럽게 받아들이고 감정의 흐름을 잘 이해합니다."
+},
+135: {
+    name: "쥬피썬더",
+    en: "JOLTEON",
+    type: ["전기"],
+    desc: "민첩하고 독립적이며 판단력이 빠른 포켓몬.",
+    reason: "자신의 생각을 빠르게 정리하고 독립적으로 행동합니다."
+},
+136: {
+    name: "부스터",
+    en: "FLAREON",
+    type: ["불꽃"],
+    desc: "따뜻하고 열정적이며 정이 많은 포켓몬.",
+    reason: "소중한 사람에게 애정을 표현하고 관계에 진심을 다합니다."
+},
+143: {
+    name: "잠만보",
+    en: "SNORLAX",
+    type: ["노말"],
+    desc: "여유롭고 느긋하며 자기만의 생활 방식을 중요하게 생각합니다.",
+    reason: "외부의 압박보다 안정적인 환경과 자신만의 리듬을 선호합니다."
+},
+150: {
+    name: "뮤츠",
+    en: "MEWTWO",
+    type: ["에스퍼"],
+    desc: "독립적이고 냉철하며 깊은 사고력을 가진 포켓몬.",
+    reason: "스스로 판단하고 자신만의 기준에 따라 움직이는 성향입니다."
+},
+151: {
+    name: "뮤",
+    en: "MEW",
+    type: ["에스퍼"],
+    desc: "호기심이 많고 자유로우며 장난스러운 포켓몬.",
+    reason: "상상력이 풍부하고 새로운 가능성을 발견하는 것을 좋아합니다."
+},
+196: {
+    name: "에브이",
+    en: "ESPEON",
+    type: ["에스퍼"],
+    desc: "섬세하고 지적이며 주변을 세심하게 관찰하는 포켓몬.",
+    reason: "상황을 분석하고 미래를 예측하려는 성향이 강합니다."
+},
+197: {
+    name: "블래키",
+    en: "UMBREON",
+    type: ["악"],
+    desc: "신중하고 조용하며 신뢰를 중요하게 생각하는 포켓몬.",
+    reason: "깊은 관계를 선호하고 쉽게 자신의 속마음을 드러내지 않습니다."
+},
+212: {
+    name: "핫삼",
+    en: "SCIZOR",
+    type: ["벌레", "강철"],
+    desc: "결단력과 집중력이 뛰어나며 목표 지향적인 포켓몬.",
+    reason: "목표를 정하면 흔들리지 않고 효율적으로 행동합니다."
+},
+282: {
+    name: "가디안",
+    en: "GARDEVOIR",
+    type: ["에스퍼", "페어리"],
+    desc: "공감 능력이 뛰어나고 소중한 사람을 지키려는 포켓몬.",
+    reason: "타인의 감정을 이해하고 관계에 깊은 의미를 부여합니다."
+},
+306: {
+    name: "보스로라",
+    en: "AGGRON",
+    type: ["강철", "바위"],
+    desc: "책임감이 강하고 듬직하며 보호 본능이 강한 포켓몬.",
+    reason: "자신이 맡은 일을 끝까지 해내는 책임감이 돋보입니다."
+},
+330: {
+    name: "플라이곤",
+    en: "FLYGON",
+    type: ["땅", "드래곤"],
+    desc: "자유롭고 독특하며 자신만의 세계를 가진 포켓몬.",
+    reason: "정해진 틀보다는 새로운 경험과 자유로운 활동을 선호합니다."
+},
+359: {
+    name: "앱솔",
+    en: "ABSOL",
+    type: ["악"],
+    desc: "통찰력이 뛰어나고 조용하며 독립적인 포켓몬.",
+    reason: "주변을 관찰하고 자신만의 판단에 따라 행동합니다."
+},
+448: {
+    name: "루카리오",
+    en: "LUCARIO",
+    type: ["격투", "강철"],
+    desc: "정의감이 강하고 집중력과 자기 통제력이 뛰어난 포켓몬.",
+    reason: "자신이 옳다고 믿는 가치와 목표를 중요하게 생각합니다."
+},
+471: {
+    name: "글레이시아",
+    en: "GLACEON",
+    type: ["얼음"],
+    desc: "차분하고 이성적이며 자신만의 기준이 확실한 포켓몬.",
+    reason: "감정에 쉽게 휘둘리지 않고 신중하게 판단합니다."
+},
+475: {
+    name: "엘레이드",
+    en: "GALLADE",
+    type: ["에스퍼", "격투"],
+    desc: "예의 바르고 정의로우며 행동으로 책임을 보여주는 포켓몬.",
+    reason: "자신의 신념을 지키면서 다른 사람을 배려합니다."
+},
+487: {
+    name: "기라티나",
+    en: "GIRATINA",
+    type: ["고스트", "드래곤"],
+    desc: "독특하고 신비로우며 기존의 규칙에 얽매이지 않는 포켓몬.",
+    reason: "남들과 다른 관점으로 세상을 바라보는 성향입니다."
+},
+491: {
+    name: "다크라이",
+    en: "DARKRAI",
+    type: ["악"],
+    desc: "고독하고 신비로우며 혼자만의 시간을 중요하게 생각합니다.",
+    reason: "자신만의 세계가 뚜렷하고 깊은 내면을 가지고 있습니다."
+},
+700: {
+    name: "님피아",
+    en: "SYLVEON",
+    type: ["페어리"],
+    desc: "다정하고 사교적이며 감정적인 교류를 중요하게 생각합니다.",
+    reason: "상대의 마음을 이해하고 따뜻한 관계를 만드는 것을 좋아합니다."
+},
+778: {
+    name: "따라큐",
+    en: "MIMIKYU",
+    type: ["고스트", "페어리"],
+    desc: "수줍고 내향적이지만 친밀한 관계를 원하는 포켓몬.",
+    reason: "자신만의 독특한 개성과 깊은 감성을 가지고 있습니다."
+},
+887: {
+    name: "드래펄트",
+    en: "DRAGAPULT",
+    type: ["드래곤", "고스트"],
+    desc: "빠르고 전략적이며 독립적인 포켓몬.",
+    reason: "빠른 판단력과 유연한 대처 능력이 특징입니다."
+},
+1000: {
+    name: "타부자고",
+    en: "GHOLDENGO",
+    type: ["강철", "고스트"],
+    desc: "긍정적이고 유쾌하며 독특한 매력을 가진 포켓몬.",
+    reason: "자신의 개성을 살리면서 주변에 활기를 불어넣습니다."
+}
+
+};
+
+// MBTI별 포켓몬 후보와 궁합 유형
+const mbtiData = {
+
+INTJ: {
+    list: [150, 65, 196, 491],
+    good: ["ENTP", "INFJ", "INTP"],
+    bad: ["ESFP", "ESFJ", "ESTP"]
+},
+INTP: {
+    list: [63, 54, 151, 330],
+    good: ["ENTJ", "INTJ", "ENFP"],
+    bad: ["ESFJ", "ESTJ", "ESFP"]
+},
+ENTJ: {
+    list: [212, 448, 6, 887],
+    good: ["INTP", "INFP", "ISTP"],
+    bad: ["ISFP", "ISFJ", "ESFP"]
+},
+ENTP: {
+    list: [94, 151, 26, 1000],
+    good: ["INTJ", "INFJ", "ENFP"],
+    bad: ["ISFJ", "ISTJ", "ESFJ"]
+},
+
+INFJ: {
+    list: [282, 197, 778, 471],
+    good: ["ENFP", "ENTP", "INTJ"],
+    bad: ["ESTP", "ESTJ", "ISTP"]
+},
+INFP: {
+    list: [151, 700, 778, 134],
+    good: ["ENFJ", "ENTJ", "INFJ"],
+    bad: ["ESTJ", "ISTJ", "ESTP"]
+},
+ENFJ: {
+    list: [700, 39, 25, 475],
+    good: ["INFP", "ISFP", "INTJ"],
+    bad: ["ISTP", "INTP", "ESTP"]
+},
+ENFP: {
+    list: [25, 151, 133, 94],
+    good: ["INFJ", "INTJ", "ENTP"],
+    bad: ["ISTJ", "ESTJ", "ISFJ"]
+},
+
+ISTJ: {
+    list: [9, 306, 212, 3],
+    good: ["ESFP", "ESTP", "ISFJ"],
+    bad: ["ENFP", "ENTP", "INFP"]
+},
+ISFJ: {
+    list: [1, 39, 134, 143],
+    good: ["ESFP", "ESTP", "ENFJ"],
+    bad: ["ENTP", "INTJ", "ENTJ"]
+},
+ESTJ: {
+    list: [26, 306, 9, 6],
+    good: ["ISFP", "ISTP", "ISFJ"],
+    bad: ["INFP", "INTP", "ENFP"]
+},
+ESFJ: {
+    list: [25, 700, 39, 136],
+    good: ["ISFP", "ISTP", "ISFJ"],
+    bad: ["INTJ", "INTP", "ENTP"]
+},
+
+ISTP: {
+    list: [135, 448, 359, 887],
+    good: ["ESTJ", "ENTJ", "ESFP"],
+    bad: ["ENFJ", "INFJ", "ESFJ"]
+},
+ISFP: {
+    list: [134, 471, 136, 330],
+    good: ["ESFJ", "ENFJ", "ESTJ"],
+    bad: ["ENTJ", "INTJ", "ENTP"]
+},
+ESTP: {
+    list: [6, 26, 4, 212],
+    good: ["ISTJ", "ISFJ", "ENTJ"],
+    bad: ["INFJ", "INFP", "ENFP"]
+},
+ESFP: {
+    list: [25, 39, 136, 7],
+    good: ["ISTJ", "ISFJ", "ISTP"],
+    bad: ["INTJ", "INTP", "INFJ"]
+}
+
+};
+
+// 포켓몬 이미지 주소
+function imageURL(id) {
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+}
+
+// 타입 색상
+const typeColors = {
+    "노말": "#A8A878",
+    "불꽃": "#F08030",
+    "물": "#6890F0",
+    "풀": "#78C850",
+    "전기": "#F8D030",
+    "얼음": "#98D8D8",
+    "격투": "#C03028",
+    "독": "#A040A0",
+    "땅": "#E0C068",
+    "비행": "#A890F0",
+    "에스퍼": "#F85888",
+    "벌레": "#A8B820",
+    "바위": "#B8A038",
+    "고스트": "#705898",
+    "드래곤": "#7038F8",
+    "악": "#705848",
+    "강철": "#B8B8D0",
+    "페어리": "#EE99AC"
+};
+
+// MBTI 버튼 생성
+const mbtiTypes = [
+    "INTJ", "INTP", "ENTJ", "ENTP",
+    "INFJ", "INFP", "ENFJ", "ENFP",
+    "ISTJ", "ISFJ", "ESTJ", "ESFJ",
+    "ISTP", "ISFP", "ESTP", "ESFP"
+];
+
+let selectedMBTI = "";
+let currentPokemon = null;
+
+const grid = document.getElementById("mbtiGrid");
+
+mbtiTypes.forEach(type => {
+    const button = document.createElement("button");
+    button.className = "mbti-btn";
+    button.textContent = type;
+    button.onclick = () => selectMBTI(type);
+    grid.appendChild(button);
+});
+
+// 랜덤 선택
+function randomItem(array) {
+    return array[Math.floor(Math.random() * array.length)];
+}
+
+// MBTI 선택
+function selectMBTI(type) {
+    selectedMBTI = type;
+    drawPokemon();
+}
+
+// 포켓몬 뽑기
+function drawPokemon() {
+
+    const data = mbtiData[selectedMBTI];
+
+    const id = randomItem(data.list);
+    currentPokemon = pokemon[id];
+
+    document.getElementById("resultMbti").textContent =
+        selectedMBTI + " 유형의 대표 포켓몬";
+
+    document.getElementById("pokemonNumber").textContent =
+        `POKÉDEX NO. ${String(id).padStart(4, "0")}`;
+
+    document.getElementById("pokemonImage").src = imageURL(id);
+    document.getElementById("pokemonName").textContent =
+        currentPokemon.name;
+
+    document.getElementById("pokemonEnglish").textContent =
+        currentPokemon.en;
+
+    document.getElementById("pokemonDescription").textContent =
+        currentPokemon.desc;
+
+    document.getElementById("pokemonReason").innerHTML =
+        `<strong>이 포켓몬이 선택된 이유</strong><br>${currentPokemon.reason}`;
+
+    const typeBox = document.getElementById("pokemonTypes");
+    typeBox.innerHTML = "";
+
+    currentPokemon.type.forEach(type => {
+        const span = document.createElement("span");
+        span.className = "type";
+        span.textContent = type;
+        span.style.background = typeColors[type] || "#999";
+        typeBox.appendChild(span);
+    });
+
+    // 궁합 포켓몬 선정
+    const goodTypes = data.good;
+    const badTypes = data.bad;
+
+    const goodPokemon = getPokemonFromTypes(goodTypes, id);
+    const badPokemon = getPokemonFromTypes(badTypes, id);
+
+    renderMiniList("goodList", goodPokemon);
+    renderMiniList("badList", badPokemon);
+
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("result").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+// 궁합 MBTI에 해당하는 포켓몬 후보에서 선택
+function getPokemonFromTypes(types, excludeId) {
+
+    let candidates = [];
+
+    types.forEach(type => {
+        mbtiData[type].list.forEach(id => {
+            if (id !== excludeId && !candidates.includes(id)) {
+                candidates.push(id);
+            }
+        });
+    });
+
+    // 후보에서 최대 3마리 무작위 추출
+    const result = [];
+
+    while (result.length < 3 && candidates.length > 0) {
+        const index = Math.floor(Math.random() * candidates.length);
+        result.push(candidates.splice(index, 1)[0]);
+    }
+
+    return result;
+}
+
+// 궁합 포켓몬 카드 출력
+function renderMiniList(elementId, ids) {
+
+    const container = document.getElementById(elementId);
+    container.innerHTML = "";
+
+    ids.forEach(id => {
+
+        const p = pokemon[id];
+
+        const card = document.createElement("div");
+        card.className = "mini-card";
+
+        const img = document.createElement("img");
+        img.src = imageURL(id);
+        img.alt = p.name;
+        img.loading = "lazy";
+
+        const name = document.createElement("div");
+        name.className = "mini-name";
+        name.textContent = p.name;
+
+        const type = document.createElement("div");
+        type.className = "mini-type";
+        type.textContent = p.type.join(" / ");
+
+        const reason = document.createElement("div");
+        reason.className = "mini-reason";
+        reason.textContent = p.desc;
+
+        card.append(img, name, type, reason);
+        container.appendChild(card);
+    });
+}
+
+// 다시 뽑기
+function reroll() {
+    drawPokemon();
+}
+
+// 처음으로
+function resetPage() {
+
+    selectedMBTI = "";
+
+    document.getElementById("result").style.display = "none";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+</script>
+
+</body>
+</html>
